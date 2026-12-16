@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Olympiad Countdown</title>
+<meta name="claude:search" content="A live countdown page for the 2027 AI olympiads: IAIO in Vietnam, APOAI in Moscow, IOAI in Singapore, EURO AI in Belgrade and the USA-NA-AIO, with NEOAI listed as dates to be announced. It highlights the next event with a large days, hours, minutes and seconds timer and lists the rest as cards. Clean dark and light design. Also known as an AI olympiad calendar or event timer.">
+<style>
+:root{--bg:#f6f7fb;--surface:#fff;--hero2:#eceeff;--text:#11142b;--muted:#5b6280;--accent:#4f46e5;--border:#e3e6f0;--live:#0f9d58;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f1c;--surface:#161a2e;--hero2:#1d2142;--text:#eceefb;--muted:#9aa1c4;--accent:#8b93ff;--border:#262b46;--live:#4ade80}}
+:root[data-theme="dark"]{--bg:#0d0f1c;--surface:#161a2e;--hero2:#1d2142;--text:#eceefb;--muted:#9aa1c4;--accent:#8b93ff;--border:#262b46;--live:#4ade80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+main{max-width:980px;margin:0 auto;padding:32px 20px 24px}
+h1{font-size:clamp(1.6rem,5vw,2.4rem);margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 28px}
+.hero{background:linear-gradient(135deg,var(--surface),var(--hero2));border:1px solid var(--border);border-radius:20px;padding:clamp(20px,4vw,36px);margin-bottom:28px}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.tag.live{color:var(--live)}
+.hero h2{font-size:clamp(1.4rem,4vw,2rem);margin:6px 0 2px}
+.meta{color:var(--muted);font-size:.95rem;margin:0}
+.units{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2vw,16px);margin:24px 0 8px}
+.u{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 6px;text-align:center}
+.u b{display:block;font-size:clamp(1.8rem,9vw,3.8rem);font-weight:750;font-variant-numeric:tabular-nums;line-height:1.05}
+.u span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.hero .note{margin:0;color:var(--muted);font-size:.85rem}
+h3{font-size:1rem;color:var(--muted);margin:0 0 12px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px}
+.card.done{opacity:.55}
+.card h4{margin:4px 0 2px;font-size:1.15rem}
+.card .units{margin:14px 0 6px;gap:6px}
+.card .note{margin:10px 0 0;color:var(--muted);font-size:.85rem}
+.card .u{padding:8px 2px;border-radius:10px}
+.card .u b{font-size:1.4rem}
+.card .u span{font-size:.62rem}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+footer{color:var(--muted);font-size:.8rem;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<h1>AI Olympiad Countdown</h1>
+<p class="sub">Live timers to the 2027 international and regional AI olympiads.</p>
+<section id="hero" class="hero" aria-live="off"></section>
+<h3>Also on the calendar</h3>
+<section id="grid" class="grid"></section>
+<footer>Dates come from official organiser announcements, last checked 16 Dec 2026, and can change, so confirm on the official sites. Each countdown runs to 00:00 on the first day in the host city’s local time, except USA-NA-AIO Round 1, which runs to its noon Eastern start.</footer>
+</main>
+<script>
+// Add or edit events here. Use ISO times with the host city's UTC offset.
+const EVENTS = [
+  {name:"IAIO 2027", full:"International AI Olympiad", place:"Vietnam", tz:"Asia/Ho_Chi_Minh",
+   start:"2027-02-25T00:00:00+07:00", end:"2027-03-02T23:59:59+07:00"},
+  {name:"APOAI 2027", full:"Asia-Pacific Olympiad in AI", place:"Moscow, Russia", tz:"Europe/Moscow",
+   start:"2027-05-01T00:00:00+03:00", end:"2027-05-04T23:59:59+03:00", url:"https://cu.ru/olympiad/apoai"},
+  {name:"IOAI 2027", full:"International Olympiad in AI", place:"Singapore", tz:"Asia/Singapore",
+   start:"2027-07-04T00:00:00+08:00", end:"2027-07-10T23:59:59+08:00", url:"https://ioai-official.org/"},
+  {name:"EURO AI 2027", full:"European Olympiad in AI", place:"Belgrade, Serbia", tz:"Europe/Belgrade",
+   start:"2027-07-27T00:00:00+02:00", end:"2027-08-01T23:59:59+02:00"},
+  {name:"USA-NA-AIO Round 1", full:"USA–North America AI Olympiad", place:"Online, proctored (US and Canada)", tz:"America/New_York",
+   start:"2027-02-19T12:00:00-05:00", end:"2027-02-19T15:00:00-05:00",
+   when:"19 Feb 2027 · 12:00–15:00 ET", url:"https://www.usaaio.org/usa-na-aio/2027"}
+].map(e => ({...e, s:Date.parse(e.start), f:Date.parse(e.end)})).sort((a,b) => a.s - b.s);
+
+// Events without confirmed dates yet. Move one into EVENTS above once dates are announced.
+const TBA = [
+  {name:"NEOAI 2027", full:"Northern Eurasia Olympiad in AI", note:"2027 dates not announced yet. The 2026 edition ran 3–4 May, online with local hubs.", url:"https://cu.ru/olympiad/events/neoai"},
+  {name:"USA-NA-AIO Round 2", full:"USA–North America AI Olympiad", note:"Expected in March or April 2027; the exact date is not published yet.", url:"https://www.usaaio.org/usa-na-aio/2027"}
+];
+
+const pad = (v, n) => String(v).padStart(n, "0");
+function units(ms){
+  const t = Math.floor(Math.max(0, ms) / 1000);
+  return [["days", Math.floor(t/86400), 3], ["hours", Math.floor(t%86400/3600), 2], ["min", Math.floor(t%3600/60), 2], ["sec", t%60, 2]];
+}
+const unitsHtml = ms => units(ms).map(([l,v,n]) => `<div class="u"><b>${pad(v,n)}</b><span>${l}</span></div>`).join("");
+
+function range(e){
+  if (e.when) return e.when;
+  const d = o => new Intl.DateTimeFormat("en-GB", {timeZone:e.tz, ...o});
+  const a = d({day:"numeric", month:"short"}).format(e.s), b = d({day:"numeric", month:"short", year:"numeric"}).format(e.f);
+  return `${a} – ${b}`;
+}
+function localStart(e){
+  try { return new Intl.DateTimeFormat("en-GB", {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}).format(e.s); }
+  catch (err) { return ""; }
+}
+function status(e, now){ return now < e.s ? "up" : now <= e.f ? "live" : "done"; }
+function link(e){ return e.url ? ` · <a href="${e.url}" target="_blank" rel="noopener">Official site</a>` : ""; }
+
+function render(){
+  const now = Date.now();
+  const hero = EVENTS.find(e => e.f > now);
+  const hEl = document.getElementById("hero");
+  if (hero){
+    const live = status(hero, now) === "live";
+    hEl.innerHTML = `<span class="tag ${live ? "live" : ""}">${live ? "In progress · ends in" : "Next up"}</span>
+      <h2>${hero.name}</h2>
+      <p class="meta">${hero.full} · ${hero.place} · ${range(hero)}${link(hero)}</p>
+      <div class="units">${unitsHtml(live ? hero.f - now : hero.s - now)}</div>
+      <p class="note">${live ? "" : "Starts " + localStart(hero) + " your time"}</p>`;
+  } else {
+    hEl.innerHTML = `<h2>All listed olympiads have finished</h2><p class="meta">Add new dates to the EVENTS list in the page source.</p>`;
+  }
+  const rest = EVENTS.filter(e => e !== hero);
+  document.getElementById("grid").innerHTML = rest.map(e => {
+    const st = status(e, now);
+    const label = st === "done" ? "Finished" : st === "live" ? "In progress · ends in" : "Starts in";
+    return `<article class="card ${st === "done" ? "done" : ""}">
+      <span class="tag ${st === "live" ? "live" : ""}">${label}</span>
+      <h4>${e.name}</h4>
+      <p class="meta">${e.place} · ${range(e)}${link(e)}</p>
+      ${st === "done" ? "" : `<div class="units">${unitsHtml(st === "live" ? e.f - now : e.s - now)}</div>`}
+    </article>`;
+  }).join("") + TBA.map(t => `<article class="card">
+      <span class="tag">Date TBA</span>
+      <h4>${t.name}</h4>
+      <p class="meta">${t.full}${link(t)}</p>
+      <p class="note">${t.note}</p>
+    </article>`).join("");
+}
+render();
+setInterval(render, 1000);
+</script>
+</body>
+</html>
